@@ -4466,6 +4466,14 @@
         </div>
       </div>
 
+      <div class="panel" id="vote-full-panel" style="display:none;margin-bottom:16px">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <div style="font-size:.74rem;font-weight:700;white-space:nowrap">🗳️ คะแนนเต็ม (ฐานคำนวณ Vote)</div>
+          <input type="number" min="0" step="1" class="team-input" id="vote-full-input" style="max-width:140px" placeholder="เช่น จำนวนผู้โหวตทั้งหมด" oninput="updateVoteFull(this.value)">
+          <div style="font-size:.64rem;color:var(--text2);flex:1;min-width:220px">% Vote ของแต่ละทีม = คะแนน Vote รวมของทีม ÷ ค่านี้ × 100 แล้วนำไปคิดเป็น 20% ของคะแนนรวม — แก้ค่านี้แล้วกด "💾 บันทึกทั้งหมด" ด้านบนเพื่อ Sync ขึ้นเซิร์ฟเวอร์ด้วย</div>
+        </div>
+      </div>
+
       <div class="panel">
         <div class="team-setup-scroll">
           <div class="team-setup-head" id="team-setup-head"><div>คิว</div><div>ชื่อทีม</div><div>ชื่อโครงการ</div><div>หัวข้อ (1–7)</div><div>Link วิดีโอแนะนำทีม</div></div>
@@ -4631,7 +4639,7 @@
         <div class="panel" style="margin-bottom:18px;background:linear-gradient(135deg,var(--accent-bg),var(--surface2))">
           <div style="font-size:.8rem;font-weight:700;margin-bottom:4px">🎯 กติการอบที่ 2 (Final)</div>
           <div style="font-size:.72rem;color:var(--text2);line-height:1.8">
-            อันดับเดียวจาก 7 ทีม — ไม่มีการจัดกลุ่มตามหัวข้อ · คะแนนรวม = คะแนนกรรมการเฉลี่ย (9 ข้อ) <strong>80%</strong> + Vote ผู้เข้าฟัง (กรอกที่หน้า "ทีมเข้าประกวด") <strong>20%</strong><br>
+            อันดับเดียวจาก 7 ทีม — ไม่มีการจัดกลุ่มตามหัวข้อ · คะแนนรวม = คะแนนกรรมการเฉลี่ย (9 ข้อ) <strong>80%</strong> + % Vote ผู้เข้าฟัง <strong>20%</strong> (% Vote = คะแนน Vote รวมของทีม ÷ คะแนนเต็ม × 100 — กรอกทั้งสองค่าที่หน้า "ทีมเข้าประกวด")<br>
             🥇 อันดับ 1 = <strong>60,000 บาท</strong> · 🥈 อันดับ 2 = <strong>40,000 บาท</strong> · 🥉 อันดับ 3 = <strong>30,000 บาท</strong> · อันดับอื่นไม่ได้รับรางวัลรอบนี้
           </div>
         </div>
@@ -4912,6 +4920,7 @@ var ROUND2_TEAMS=[
 
 var LS_TEAMS='comp_teams_v1', LS_JUDGES='comp_judges_v1', LS_SCORES='comp_scores_v1', LS_CURJUDGE='comp_cur_judge_v1';
 var LS_TEAMS2='comp_teams_v1_r2', LS_JUDGES2='comp_judges_v1_r2', LS_SCORES2='comp_scores_v1_r2', LS_CURJUDGE2='comp_cur_judge_v1_r2';
+var LS_VOTEFULL2='comp_vote_full_v1_r2';
 var LS_ROUND='comp_round_v1';
 
 function loadJSON(key, fallback){
@@ -4966,7 +4975,8 @@ function defaultJudges(){
     'คุณจิณนภัสฐ์ ภัสฐาพงษ์'
   ];
 }
-/* รายชื่อ 7 ทีมที่ผ่านเข้ารอบ 2 (Final) — project/video สืบมาจากรอบที่ 1, members จากภาพรายชื่อทีมที่ผ่านเข้ารอบ 2, vote = คะแนน Vote ผู้เข้าฟัง (0–100) ผู้ดูแลกรอกทีหลัง */
+/* รายชื่อ 7 ทีมที่ผ่านเข้ารอบ 2 (Final) — project/video สืบมาจากรอบที่ 1, members จากภาพรายชื่อทีมที่ผ่านเข้ารอบ 2,
+   vote = คะแนน Vote รวมของทีม (ตัวเลขดิบ ไม่ใช่ %) ผู้ดูแลกรอกทีหลัง — นำไปหารด้วย state.voteFull (คะแนนเต็ม/ฐาน) แล้วคูณ 100 เพื่อได้ % ก่อนคิด 20% */
 function defaultTeams2(){
   return [
     {id:2, queue:1, name:'ฝันร้าย AI', project:'Customer Insight Platform', topic:1, video:'https://drive.google.com/file/d/1-H7wtwDRD2d3FLPggSRimp7wDeYhCASQ/view?usp=sharing', vote:0,
@@ -4999,16 +5009,18 @@ function activeAllCrit(){ return state.round===2 ? ALL_CRIT2 : ALL_CRIT; }
 
 var state = {
   round: loadJSON(LS_ROUND, 1),
-  teams: null, judges: null, scores: null, curJudge: null, curTeam: null
+  teams: null, judges: null, scores: null, curJudge: null, curTeam: null, voteFull: 0
 };
 state.teams = loadJSON(teamsKey(), defaultTeamsFor(state.round));
 state.judges = loadJSON(judgesKey(), defaultJudgesFor(state.round));
 state.scores = loadJSON(scoresKey(), {});
 state.curJudge = loadJSON(curJudgeKey(), '');
+state.voteFull = loadJSON(LS_VOTEFULL2, 0);
 
 function saveTeams(){ saveJSON(teamsKey(), state.teams); }
 function saveJudges(){ saveJSON(judgesKey(), state.judges); }
 function saveScores(){ saveJSON(scoresKey(), state.scores); }
+function saveVoteFull(){ saveJSON(LS_VOTEFULL2, state.voteFull); }
 
 /* ── Login Gate (Cloudflare Worker URL ฝังไว้ในโค้ด — กรรมการไม่ต้องตั้งค่าเอง) ── */
 var DEFAULT_WORKER_URL='https://nameless-wildflower-f9f5.jinnaphas-phas.workers.dev';
@@ -5098,6 +5110,7 @@ function pullTeamsFromServer(){
       if(!roundTagOK(res.teams._round)){ showRoundSyncWarning(); return; }
       if(state.round===2) hideRoundSyncWarning();
       state.teams=res.teams.teams;
+      if(state.round===2 && typeof res.teams.voteFull==='number'){ state.voteFull=res.teams.voteFull; saveVoteFull(); }
       state._teamsSha=res.sha;
       saveTeams();
       var host=document.getElementById('teams-list');
@@ -5115,7 +5128,7 @@ function pushTeamsToServer(passcode){
   if(!url) return Promise.resolve({skipped:true});
   return fetch(url, {
     method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({passcode: passcode, teams: {teams: state.teams, _round: state.round}, sha: state._teamsSha})
+    body: JSON.stringify({passcode: passcode, teams: {teams: state.teams, _round: state.round, voteFull: state.round===2 ? state.voteFull : undefined}, sha: state._teamsSha})
   }).then(function(r){return r.json().then(function(j){return {status:r.status, body:j};});})
     .then(function(res){
       if(res.status===200){ state._teamsSha=res.body.sha; }
@@ -5233,17 +5246,25 @@ function updateRoundUI(){
   updateNavCounts();
   var th=document.getElementById('teams-h1-sub');
   if(th) th.textContent = n===2
-    ? 'กรอกข้อมูล 7 ทีมที่ผ่านเข้ารอบชิงชนะเลิศ — ใส่คะแนน Vote ผู้เข้าฟัง (0–100) ได้ที่คอลัมน์ขวาสุด'
+    ? 'กรอกข้อมูล 7 ทีมที่ผ่านเข้ารอบชิงชนะเลิศ — ใส่คะแนน Vote รวมของแต่ละทีมได้ที่คอลัมน์ขวาสุด และใส่ "คะแนนเต็ม" (ฐานคำนวณ) ได้ด้านบนตาราง'
     : 'กรอกรายชื่อ 24 ทีมที่ผ่านการคัดเลือกเข้ารอบที่ 1 — ใช้ 1 ครั้งก่อนวันแข่งขัน (เทียบเท่า Sheet 3 คอลัมน์ C/D/E ในไฟล์เดิม)';
+  var vfp=document.getElementById('vote-full-panel');
+  if(vfp) vfp.style.display = n===2? 'block':'none';
+  var vfi=document.getElementById('vote-full-input');
+  if(vfi) vfi.value = n===2 ? (state.voteFull||'') : '';
   var rh=document.getElementById('roster-h1-sub');
   if(rh) rh.textContent = n===2
     ? 'รายชื่อ 7 ทีมที่ผ่านเข้ารอบชิงชนะเลิศ พร้อมรายชื่อสมาชิกทีม — แก้ไข/เพิ่มลิงก์วิดีโอได้ที่หน้า "👥 ทีมเข้าประกวด"'
     : 'รายชื่อ 24 ทีมพร้อมลิงก์วิดีโอแนะนำทีม (ถ้ามี) — กรรมการดูล่วงหน้าก่อนวันแข่งขันได้ · แก้ไข/เพิ่มลิงก์วิดีโอได้ที่หน้า "👥 ทีมเข้าประกวด"';
   var sh=document.getElementById('score-h1-sub');
   if(sh) sh.textContent = n===2
-    ? 'รอบชิงชนะเลิศ (Final) · ให้คะแนน 9 ข้อ = 80% ของคะแนนรวม — Vote ผู้เข้าฟัง (20%) กรอกที่หน้า "ทีมเข้าประกวด"'
+    ? 'รอบชิงชนะเลิศ (Final) · ให้คะแนน 9 ข้อ = 80% ของคะแนนรวม — Vote ผู้เข้าฟัง (20%) คำนวณจาก Vote รวม÷คะแนนเต็ม กรอกที่หน้า "ทีมเข้าประกวด"'
     : 'รอบที่ 1 · 15 กันยายน 2569 · นำเสนอ ≤7 นาที + ซักถาม ≤5 นาที ต่อทีม';
 }
+window.updateVoteFull=function(value){
+  state.voteFull=parseFloat(value)||0;
+  saveVoteFull();
+};
 window.setCompRound=function(n){
   if(n===state.round) return;
   state.round=n;
@@ -5253,6 +5274,7 @@ window.setCompRound=function(n){
   state.judges=loadJSON(judgesKey(), defaultJudgesFor(n));
   state.scores=loadJSON(scoresKey(), {});
   state.curJudge=loadJSON(curJudgeKey(), '');
+  state.voteFull=n===2 ? loadJSON(LS_VOTEFULL2, 0) : 0;
   state.curTeam=null;
   updateRoundUI();
   var pw=document.getElementById('score-progress-wrap'); if(pw) pw.style.display = state.curJudge? 'block':'none';
@@ -5356,9 +5378,11 @@ function renderTeamsList(){
   if(head){
     head.className='team-setup-head'+(voteCol?' r2':'');
     head.innerHTML = voteCol
-      ? '<div>คิว</div><div>ชื่อทีม</div><div>ชื่อโครงการ</div><div>หัวข้อ (1–7)</div><div>Link วิดีโอแนะนำทีม</div><div>Vote ผู้ชม (0–100)</div>'
+      ? '<div>คิว</div><div>ชื่อทีม</div><div>ชื่อโครงการ</div><div>หัวข้อ (1–7)</div><div>Link วิดีโอแนะนำทีม</div><div>Vote รวม (คะแนนดิบ)</div>'
       : '<div>คิว</div><div>ชื่อทีม</div><div>ชื่อโครงการ</div><div>หัวข้อ (1–7)</div><div>Link วิดีโอแนะนำทีม</div>';
   }
+  var vfi0=document.getElementById('vote-full-input');
+  if(vfi0) vfi0.value = voteCol ? (state.voteFull||'') : '';
   var html='';
   state.teams.forEach(function(t){
     var opts='<option value="0">— เลือกหัวข้อ —</option>';
@@ -5369,7 +5393,7 @@ function renderTeamsList(){
       '<input class="team-input" value="'+escAttr(t.project)+'" placeholder="ชื่อโครงการ" oninput="updateTeamField('+t.id+',\'project\',this.value)">'+
       '<select class="team-select" onchange="updateTeamField('+t.id+',\'topic\',parseInt(this.value))">'+opts+'</select>'+
       '<input class="team-input" value="'+escAttr(t.video||'')+'" placeholder="วาง Link วิดีโอ (YouTube/Drive ฯลฯ)" oninput="updateTeamField('+t.id+',\'video\',this.value)">'+
-      (voteCol? '<input class="team-input" type="number" min="0" max="100" step="0.1" value="'+escAttr(t.vote||0)+'" placeholder="0–100" oninput="updateTeamField('+t.id+',\'vote\',parseFloat(this.value)||0)">' : '')+
+      (voteCol? '<input class="team-input" type="number" min="0" step="0.1" value="'+escAttr(t.vote||0)+'" placeholder="คะแนน Vote รวม" oninput="updateTeamField('+t.id+',\'vote\',parseFloat(this.value)||0)">' : '')+
       '</div>';
   });
   host.innerHTML=html;
@@ -5712,7 +5736,7 @@ function renderResults(){
   if(state.round===2){
     if(r1extra) r1extra.style.display='none';
     if(r2extra) r2extra.style.display='block';
-    if(thead) thead.innerHTML='<th>อันดับ</th><th>ชื่อทีม</th><th>จำนวนกรรมการให้คะแนน</th><th>คะแนนกรรมการ (80%)</th><th>Vote ผู้ชม (20%)</th><th>คะแนนรวม</th><th>รางวัล</th>';
+    if(thead) thead.innerHTML='<th>อันดับ</th><th>ชื่อทีม</th><th>จำนวนกรรมการให้คะแนน</th><th>คะแนนกรรมการ (80%)</th><th>Vote % ของคะแนนเต็ม (20%)</th><th>คะแนนรวม</th><th>รางวัล</th>';
     renderResultsTable2(computeAllResults2());
   } else {
     if(r1extra) r1extra.style.display='block';
@@ -5841,12 +5865,14 @@ function renderRemainderRanking(results){
 
 /* ── กติการอบที่ 2 (Final): อันดับเดียวจาก 7 ทีม = คะแนนกรรมการ(80%) + Vote ผู้เข้าฟัง(20%) ไม่มีการจัดกลุ่มตามหัวข้อ/ไม่มี advance ── */
 function computeAllResults2(){
+  var voteFull = typeof state.voteFull==='number' && state.voteFull>0 ? state.voteFull : 0;
   var rows=state.teams.map(function(t){
     var r=computeTeamAverage(t.id);
     var judgeAvg = r? r.avg : null;
     var vote = typeof t.vote==='number' ? t.vote : 0;
-    var final = judgeAvg!==null ? Math.round((judgeAvg*0.8 + vote*0.2)*10)/10 : null;
-    return {team:t, judgeAvg:judgeAvg, n:r?r.n:0, vote:vote, final:final, rank:null};
+    var votePercent = voteFull>0 ? Math.min(100, (vote/voteFull)*100) : 0;
+    var final = judgeAvg!==null ? Math.round((judgeAvg*0.8 + votePercent*0.2)*10)/10 : null;
+    return {team:t, judgeAvg:judgeAvg, n:r?r.n:0, vote:vote, voteFull:voteFull, votePercent:votePercent, final:final, rank:null};
   });
   rows.sort(function(a,b){
     if(a.final===null && b.final===null) return 0;
@@ -5877,7 +5903,7 @@ function renderResultsTable2(results){
   results.rows.forEach(function(r){
     html+='<tr><td>'+(r.rank? rankBadge(r.rank): '—')+'</td><td>'+escHTML(r.team.name.trim()||'(ยังไม่ระบุชื่อทีม)')+'</td>'+
       '<td>'+r.n+' ท่าน</td><td style="font-weight:700">'+(r.judgeAvg!==null? r.judgeAvg.toFixed(1): '—')+'</td>'+
-      '<td>'+r.vote.toFixed(1)+'</td><td style="font-weight:800;color:var(--green)">'+(r.final!==null? r.final.toFixed(1): '—')+'</td>'+
+      '<td>'+r.votePercent.toFixed(1)+'% <span style="color:var(--text3);font-size:.64rem">('+r.vote.toFixed(1)+(r.voteFull>0?'/'+r.voteFull:'')+')</span></td><td style="font-weight:800;color:var(--green)">'+(r.final!==null? r.final.toFixed(1): '—')+'</td>'+
       '<td>'+awardBadgeHTML2(r)+'</td></tr>';
   });
   tbody.innerHTML=html;
@@ -5920,9 +5946,9 @@ function awardLabelText(r){
 window.exportResultsCSV=function(){
   if(state.round===2){
     var results2=computeAllResults2();
-    var lines2=['อันดับ,ชื่อทีม,จำนวนกรรมการ,คะแนนกรรมการ(80%),Vote ผู้ชม(20%),คะแนนรวม,รางวัล'];
+    var lines2=['อันดับ,ชื่อทีม,จำนวนกรรมการ,คะแนนกรรมการ(80%),Vote รวม,คะแนนเต็ม,Vote %(20%),คะแนนรวม,รางวัล'];
     results2.rows.forEach(function(r){
-      lines2.push([r.rank||'', csvEsc(r.team.name), r.n, r.judgeAvg!==null?r.judgeAvg.toFixed(1):'', r.vote.toFixed(1), r.final!==null?r.final.toFixed(1):'', csvEsc(awardLabelText2(r))].join(','));
+      lines2.push([r.rank||'', csvEsc(r.team.name), r.n, r.judgeAvg!==null?r.judgeAvg.toFixed(1):'', r.vote.toFixed(1), r.voteFull||0, r.votePercent.toFixed(1), r.final!==null?r.final.toFixed(1):'', csvEsc(awardLabelText2(r))].join(','));
     });
     var blob2=new Blob(['﻿'+lines2.join('\n')], {type:'text/csv;charset=utf-8'});
     triggerDownload(blob2, 'ผลคะแนนรอบ2_2569.csv');

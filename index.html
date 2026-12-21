@@ -4499,7 +4499,7 @@
           <span class="sync-status-text" style="font-size:.72rem;color:var(--text2);font-weight:600">ยังไม่ได้เชื่อมต่อออนไลน์</span>
         </div>
         <div style="display:flex;gap:8px;align-items:center">
-          <button class="comp-btn comp-btn-primary" id="roster-save-btn" style="display:none" onclick="saveTeamsUI('roster-save-hint')">💾 บันทึกวิดีโอทั้งหมด<span id="roster-save-hint" style="font-weight:400;font-size:.63rem"></span></button>
+          <button class="comp-btn comp-btn-primary" id="roster-save-btn" style="display:none" onclick="saveTeamsUI('roster-save-hint')">💾 บันทึกลิงก์ทั้งหมด<span id="roster-save-hint" style="font-weight:400;font-size:.63rem"></span></button>
           <button class="comp-btn comp-btn-secondary" onclick="doLogout()">🔒 ออกจากระบบ</button>
         </div>
       </div>
@@ -5264,7 +5264,7 @@ function updateRoundUI(){
   if(vfi) vfi.value = n===2 ? (state.voteFull||'') : '';
   var rh=document.getElementById('roster-h1-sub');
   if(rh) rh.textContent = n===2
-    ? 'รายชื่อ 7 ทีมที่ผ่านเข้ารอบชิงชนะเลิศ พร้อมรายชื่อสมาชิกทีม — เพิ่ม/แก้ไขวิดีโอเพิ่มเติมของแต่ละทีมได้ที่การ์ดด้านล่างนี้เลย แล้วกด "บันทึกวิดีโอทั้งหมด"'
+    ? 'รายชื่อ 7 ทีมที่ผ่านเข้ารอบชิงชนะเลิศ พร้อมรายชื่อสมาชิกทีม — เพิ่ม/แก้ไขวิดีโอหรือเอกสาร Demo เพิ่มเติมของแต่ละทีมได้ที่การ์ดด้านล่างนี้เลย (บางทีมอาจเป็น Link เอกสารแทนวิดีโอ) แล้วกด "บันทึกลิงก์ทั้งหมด"'
     : 'รายชื่อ 24 ทีมพร้อมลิงก์วิดีโอแนะนำทีม (ถ้ามี) — กรรมการดูล่วงหน้าก่อนวันแข่งขันได้ · แก้ไข/เพิ่มลิงก์วิดีโอได้ที่หน้า "👥 ทีมเข้าประกวด"';
   var rsb=document.getElementById('roster-save-btn');
   if(rsb) rsb.style.display = n===2? 'inline-flex':'none';
@@ -5454,21 +5454,21 @@ function renderRoster(){
     if(state.round===2){
       var extras = Array.isArray(t.extraVideos) ? t.extraVideos : [];
       extraHTML += '<div class="roster-extra-videos">';
-      extraHTML += '<div class="roster-extra-videos-hdr">🎬 วิดีโอเพิ่มเติม (รอบ Final)</div>';
+      extraHTML += '<div class="roster-extra-videos-hdr">🎬📄 วิดีโอ/เอกสาร Demo เพิ่มเติม (รอบ Final)</div>';
       extras.forEach(function(v, idx){
         var u=(v.url||'').trim();
         extraHTML += '<div class="roster-extra-video-row">'+
-          '<input class="team-input" value="'+escAttr(v.label||'')+'" placeholder="ชื่อวิดีโอ เช่น Demo"'+
+          '<input class="team-input" value="'+escAttr(v.label||'')+'" placeholder="ชื่อ เช่น Demo, เอกสารนำเสนอ"'+
             ' oninput="updateExtraVideoField('+t.id+','+idx+',\'label\',this.value)">'+
-          '<input class="team-input" value="'+escAttr(v.url||'')+'" placeholder="วาง Link วิดีโอ"'+
+          '<input class="team-input" value="'+escAttr(v.url||'')+'" placeholder="วาง Link วิดีโอ/เอกสาร"'+
             ' oninput="updateExtraVideoField('+t.id+','+idx+',\'url\',this.value)">'+
           (/^https?:\/\//i.test(u)
-            ? '<a class="roster-extra-video-open" href="'+escAttr(u)+'" target="_blank" rel="noopener noreferrer" title="เปิดวิดีโอ">▶️</a>'
+            ? '<a class="roster-extra-video-open" href="'+escAttr(u)+'" target="_blank" rel="noopener noreferrer" title="เปิดลิงก์">🔗</a>'
             : '<span></span>')+
           '<button class="comp-btn comp-btn-secondary roster-extra-video-del" onclick="removeExtraVideo('+t.id+','+idx+')" title="ลบ">✕</button>'+
           '</div>';
       });
-      extraHTML += '<button class="comp-btn comp-btn-secondary roster-extra-video-add" onclick="addExtraVideo('+t.id+')">+ เพิ่มวิดีโอ</button>';
+      extraHTML += '<button class="comp-btn comp-btn-secondary roster-extra-video-add" onclick="addExtraVideo('+t.id+')">+ เพิ่มลิงก์</button>';
       extraHTML += '</div>';
     }
     return '<div class="roster-card">'+

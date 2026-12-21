@@ -30,7 +30,12 @@
       "topic": 2,
       "video": "https://drive.google.com/file/d/1G8ukOkJYYeaMA_-aqvco4fY0Hpe1gE_F/view?usp=sharing",
       "vote": 0,
-      "extraVideos": [],
+      "extraVideos": [
+        {
+          "label": "เอกสารประกอบรอบ Final",
+          "url": "https://drive.google.com/drive/folders/1-X78-EIeLrMHS0h0L6ZebxpDvfk7tiM9?usp=sharing"
+        }
+      ],
       "members": [
         "แพรวรุ่ง ประทีป",
         "เทวฤทธิ์ คงแก้ว",
@@ -64,7 +69,7 @@
       "vote": 0,
       "extraVideos": [
         {
-          "label": "เอกสารประกอบรอบ FInal",
+          "label": "เอกสารประกอบรอบ Final",
           "url": "https://drive.google.com/drive/folders/1JB5p8Hcw8E9lj0deFVzAs0NmJa3rPCFr?usp=sharing"
         }
       ],
@@ -84,7 +89,7 @@
       "vote": 0,
       "extraVideos": [
         {
-          "label": "เอกสารประกอบรอบ FInal",
+          "label": "เอกสารประกอบรอบ Final",
           "url": "https://drive.google.com/drive/folders/1BTx5YCaM9h3YenPTqTzhSynuWK-pz0Sj?usp=sharing"
         }
       ],
@@ -105,7 +110,7 @@
       "vote": 0,
       "extraVideos": [
         {
-          "label": "เอกสารประกอบรอบ FInal",
+          "label": "เอกสารประกอบรอบ Final",
           "url": "https://drive.google.com/drive/folders/1R-NxpvVQt9oKMvVfn7at3LUWT2BBoWFB?usp=sharing"
         }
       ],
@@ -126,7 +131,7 @@
       "vote": 0,
       "extraVideos": [
         {
-          "label": "เอกสารประกอบรอบ FInal",
+          "label": "เอกสารประกอบรอบ Final",
           "url": "https://drive.google.com/drive/folders/1HcWeQq-m8lp4ba_wgZRruFG2K5bRqP0h?usp=sharing"
         }
       ],

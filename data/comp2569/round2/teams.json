@@ -103,7 +103,12 @@
       "topic": 6,
       "video": "https://drive.google.com/file/d/1mhBz-NtZbUINMTPGhspeh5o9lR3bI7Ez/view?usp=sharing",
       "vote": 0,
-      "extraVideos": [],
+      "extraVideos": [
+        {
+          "label": "เอกสารประกอบรอบ FInal",
+          "url": "https://drive.google.com/drive/folders/1R-NxpvVQt9oKMvVfn7at3LUWT2BBoWFB?usp=sharing"
+        }
+      ],
       "members": [
         "จิราภรณ์ ใจวันดี",
         "จิรดา ชัยสงค์",

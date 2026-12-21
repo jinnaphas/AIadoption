@@ -64,7 +64,7 @@
       "vote": 0,
       "extraVideos": [
         {
-          "label": "",
+          "label": "เอกสารประกอบรอบ FInal",
           "url": "https://drive.google.com/drive/folders/1JB5p8Hcw8E9lj0deFVzAs0NmJa3rPCFr?usp=sharing"
         }
       ],
@@ -82,7 +82,12 @@
       "topic": 6,
       "video": "https://drive.google.com/file/d/1UBEscSNqTFoJUChYbNcKeARDpqNVw0PK/view?usp=sharing",
       "vote": 0,
-      "extraVideos": [],
+      "extraVideos": [
+        {
+          "label": "เอกสารประกอบรอบ FInal",
+          "url": "https://drive.google.com/drive/folders/1BTx5YCaM9h3YenPTqTzhSynuWK-pz0Sj?usp=sharing"
+        }
+      ],
       "members": [
         "วรวัฒน์ ดวงแก้วมณี",
         "ปัทมนันท์ สุขปรุง",

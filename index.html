@@ -321,8 +321,12 @@
   .roster-video-link{display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:.72rem;font-weight:700;color:#fff;background:linear-gradient(135deg,#dc2626,#b91c1c);padding:7px 12px;border-radius:8px;text-decoration:none}
   .roster-video-link:hover{filter:brightness(1.08)}
   .roster-video-empty{font-size:.68rem;color:var(--text3);text-align:center;padding:7px 12px;border:1px dashed var(--border2);border-radius:8px}
-  .roster-extra-videos{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border2)}
-  .roster-extra-videos-hdr{font-size:.66rem;font-weight:700;color:var(--text2);margin-bottom:6px}
+  .roster-extra-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .roster-extra-link{font-size:.68rem;font-weight:700;color:var(--accent);background:var(--accent-bg);padding:6px 10px;border-radius:8px;text-decoration:none}
+  .roster-extra-link:hover{filter:brightness(1.08)}
+  .extra-video-team-block{padding:12px 0;border-bottom:1px solid var(--border2)}
+  .extra-video-team-block:last-child{border-bottom:none}
+  .extra-video-team-name{font-size:.76rem;font-weight:800;margin-bottom:8px}
   .roster-extra-video-row{display:grid;grid-template-columns:1fr 1.4fr auto auto;gap:5px;margin-bottom:5px;align-items:center}
   .roster-extra-video-row input{font-size:.68rem;padding:6px 8px}
   .roster-extra-video-open{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:7px;background:var(--accent-bg);text-decoration:none;font-size:.72rem}
@@ -4487,6 +4491,12 @@
           <div id="teams-list"></div>
         </div>
       </div>
+
+      <div class="panel" id="extra-videos-panel" style="display:none;margin-top:16px">
+        <div style="font-size:.78rem;font-weight:800;margin-bottom:4px">🎬📄 วิดีโอ/เอกสาร Demo เพิ่มเติม (รอบ Final)</div>
+        <div style="font-size:.66rem;color:var(--text2);margin-bottom:10px">แต่ละทีมใส่ได้หลายลิงก์ (วิดีโอหรือเอกสาร เช่น PDF/สไลด์) — กรรมการจะเห็นเป็นปุ่มกดเปิดที่หน้า "🎬 Roster ทีมเข้าประกวด" แก้ไขแล้วกด "💾 บันทึกทั้งหมด" ด้านบนเพื่อ Sync ขึ้นเซิร์ฟเวอร์ด้วย</div>
+        <div id="extra-videos-list"></div>
+      </div>
     </div>
     <!-- ══════ ROSTER ══════ -->
     <div id="comp-roster" class="comp-view">
@@ -4498,10 +4508,7 @@
           <span class="sync-dot" style="width:9px;height:9px;border-radius:50%;background:#cbd5e1;flex-shrink:0;display:inline-block"></span>
           <span class="sync-status-text" style="font-size:.72rem;color:var(--text2);font-weight:600">ยังไม่ได้เชื่อมต่อออนไลน์</span>
         </div>
-        <div style="display:flex;gap:8px;align-items:center">
-          <button class="comp-btn comp-btn-primary" id="roster-save-btn" style="display:none" onclick="saveTeamsUI('roster-save-hint')">💾 บันทึกลิงก์ทั้งหมด<span id="roster-save-hint" style="font-weight:400;font-size:.63rem"></span></button>
-          <button class="comp-btn comp-btn-secondary" onclick="doLogout()">🔒 ออกจากระบบ</button>
-        </div>
+        <button class="comp-btn comp-btn-secondary" onclick="doLogout()">🔒 ออกจากระบบ</button>
       </div>
 
       <div id="roster-grid"></div>
@@ -5256,18 +5263,18 @@ function updateRoundUI(){
   updateNavCounts();
   var th=document.getElementById('teams-h1-sub');
   if(th) th.textContent = n===2
-    ? 'กรอกข้อมูล 7 ทีมที่ผ่านเข้ารอบชิงชนะเลิศ — ใส่คะแนน Vote รวมของแต่ละทีมได้ที่คอลัมน์ขวาสุด และใส่ "คะแนนเต็ม" (ฐานคำนวณ) ได้ด้านบนตาราง'
+    ? 'กรอกข้อมูล 7 ทีมที่ผ่านเข้ารอบชิงชนะเลิศ — ใส่คะแนน Vote รวมของแต่ละทีมได้ที่คอลัมน์ขวาสุด, ใส่ "คะแนนเต็ม" (ฐานคำนวณ) ได้ด้านบนตาราง และเพิ่มวิดีโอ/เอกสาร Demo เพิ่มเติมได้ที่ด้านล่าง'
     : 'กรอกรายชื่อ 24 ทีมที่ผ่านการคัดเลือกเข้ารอบที่ 1 — ใช้ 1 ครั้งก่อนวันแข่งขัน (เทียบเท่า Sheet 3 คอลัมน์ C/D/E ในไฟล์เดิม)';
   var vfp=document.getElementById('vote-full-panel');
   if(vfp) vfp.style.display = n===2? 'block':'none';
   var vfi=document.getElementById('vote-full-input');
   if(vfi) vfi.value = n===2 ? (state.voteFull||'') : '';
+  var evp=document.getElementById('extra-videos-panel');
+  if(evp) evp.style.display = n===2? 'block':'none';
   var rh=document.getElementById('roster-h1-sub');
   if(rh) rh.textContent = n===2
-    ? 'รายชื่อ 7 ทีมที่ผ่านเข้ารอบชิงชนะเลิศ พร้อมรายชื่อสมาชิกทีม — เพิ่ม/แก้ไขวิดีโอหรือเอกสาร Demo เพิ่มเติมของแต่ละทีมได้ที่การ์ดด้านล่างนี้เลย (บางทีมอาจเป็น Link เอกสารแทนวิดีโอ) แล้วกด "บันทึกลิงก์ทั้งหมด"'
+    ? 'รายชื่อ 7 ทีมที่ผ่านเข้ารอบชิงชนะเลิศ พร้อมรายชื่อสมาชิกทีม วิดีโอแนะนำทีม และวิดีโอ/เอกสาร Demo เพิ่มเติม — แก้ไข/เพิ่มลิงก์ได้ที่หน้า "👥 ทีมเข้าประกวด"'
     : 'รายชื่อ 24 ทีมพร้อมลิงก์วิดีโอแนะนำทีม (ถ้ามี) — กรรมการดูล่วงหน้าก่อนวันแข่งขันได้ · แก้ไข/เพิ่มลิงก์วิดีโอได้ที่หน้า "👥 ทีมเข้าประกวด"';
-  var rsb=document.getElementById('roster-save-btn');
-  if(rsb) rsb.style.display = n===2? 'inline-flex':'none';
   var sh=document.getElementById('score-h1-sub');
   if(sh) sh.textContent = n===2
     ? 'รอบชิงชนะเลิศ (Final) · ให้คะแนน 9 ข้อ = 80% ของคะแนนรวม — Vote ผู้เข้าฟัง (20%) คำนวณจาก Vote รวม÷คะแนนเต็ม กรอกที่หน้า "ทีมเข้าประกวด"'
@@ -5410,6 +5417,34 @@ function renderTeamsList(){
   });
   host.innerHTML=html;
   renderTeamsSummary();
+  renderExtraVideosList();
+}
+function renderExtraVideosList(){
+  var host=document.getElementById('extra-videos-list');
+  if(!host) return;
+  if(state.round!==2){ host.innerHTML=''; return; }
+  var html='';
+  state.teams.forEach(function(t){
+    var extras = Array.isArray(t.extraVideos) ? t.extraVideos : [];
+    html += '<div class="extra-video-team-block">';
+    html += '<div class="extra-video-team-name">'+escHTML(t.name.trim()||('ทีม '+(t.queue||t.id)))+'</div>';
+    extras.forEach(function(v, idx){
+      var u=(v.url||'').trim();
+      html += '<div class="roster-extra-video-row">'+
+        '<input class="team-input" value="'+escAttr(v.label||'')+'" placeholder="ชื่อ เช่น Demo, เอกสารนำเสนอ"'+
+          ' oninput="updateExtraVideoField('+t.id+','+idx+',\'label\',this.value)">'+
+        '<input class="team-input" value="'+escAttr(v.url||'')+'" placeholder="วาง Link วิดีโอ/เอกสาร"'+
+          ' oninput="updateExtraVideoField('+t.id+','+idx+',\'url\',this.value)">'+
+        (/^https?:\/\//i.test(u)
+          ? '<a class="roster-extra-video-open" href="'+escAttr(u)+'" target="_blank" rel="noopener noreferrer" title="เปิดลิงก์">🔗</a>'
+          : '<span></span>')+
+        '<button class="comp-btn comp-btn-secondary roster-extra-video-del" onclick="removeExtraVideo('+t.id+','+idx+')" title="ลบ">✕</button>'+
+        '</div>';
+    });
+    html += '<button class="comp-btn comp-btn-secondary roster-extra-video-add" onclick="addExtraVideo('+t.id+')">+ เพิ่มลิงก์</button>';
+    html += '</div>';
+  });
+  host.innerHTML = html;
 }
 function renderTeamsSummary(){
   var host=document.getElementById('teams-summary');
@@ -5452,24 +5487,14 @@ function renderRoster(){
       : '';
     var extraHTML = '';
     if(state.round===2){
-      var extras = Array.isArray(t.extraVideos) ? t.extraVideos : [];
-      extraHTML += '<div class="roster-extra-videos">';
-      extraHTML += '<div class="roster-extra-videos-hdr">🎬📄 วิดีโอ/เอกสาร Demo เพิ่มเติม (รอบ Final)</div>';
-      extras.forEach(function(v, idx){
-        var u=(v.url||'').trim();
-        extraHTML += '<div class="roster-extra-video-row">'+
-          '<input class="team-input" value="'+escAttr(v.label||'')+'" placeholder="ชื่อ เช่น Demo, เอกสารนำเสนอ"'+
-            ' oninput="updateExtraVideoField('+t.id+','+idx+',\'label\',this.value)">'+
-          '<input class="team-input" value="'+escAttr(v.url||'')+'" placeholder="วาง Link วิดีโอ/เอกสาร"'+
-            ' oninput="updateExtraVideoField('+t.id+','+idx+',\'url\',this.value)">'+
-          (/^https?:\/\//i.test(u)
-            ? '<a class="roster-extra-video-open" href="'+escAttr(u)+'" target="_blank" rel="noopener noreferrer" title="เปิดลิงก์">🔗</a>'
-            : '<span></span>')+
-          '<button class="comp-btn comp-btn-secondary roster-extra-video-del" onclick="removeExtraVideo('+t.id+','+idx+')" title="ลบ">✕</button>'+
-          '</div>';
-      });
-      extraHTML += '<button class="comp-btn comp-btn-secondary roster-extra-video-add" onclick="addExtraVideo('+t.id+')">+ เพิ่มลิงก์</button>';
-      extraHTML += '</div>';
+      var extraLinks = (Array.isArray(t.extraVideos)?t.extraVideos:[]).filter(function(v){ return /^https?:\/\//i.test((v.url||'').trim()); });
+      if(extraLinks.length){
+        extraHTML += '<div class="roster-extra-links">';
+        extraLinks.forEach(function(v){
+          extraHTML += '<a class="roster-extra-link" href="'+escAttr(v.url.trim())+'" target="_blank" rel="noopener noreferrer">🔗 '+escHTML((v.label||'').trim()||'ลิงก์เพิ่มเติม')+'</a>';
+        });
+        extraHTML += '</div>';
+      }
     }
     return '<div class="roster-card">'+
       '<div class="roster-card-num">คิว '+(t.queue||t.id)+'</div>'+
@@ -5487,14 +5512,14 @@ window.addExtraVideo=function(id){
   if(!Array.isArray(t.extraVideos)) t.extraVideos=[];
   t.extraVideos.push({label:'', url:''});
   saveTeams();
-  renderRoster();
+  renderExtraVideosList();
 };
 window.removeExtraVideo=function(id, idx){
   var t=state.teams.find(function(x){return x.id===id;});
   if(!t || !Array.isArray(t.extraVideos)) return;
   t.extraVideos.splice(idx, 1);
   saveTeams();
-  renderRoster();
+  renderExtraVideosList();
 };
 window.updateExtraVideoField=function(id, idx, field, value){
   var t=state.teams.find(function(x){return x.id===id;});

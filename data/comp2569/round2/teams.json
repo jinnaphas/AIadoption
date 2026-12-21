@@ -124,7 +124,12 @@
       "topic": 7,
       "video": "https://drive.google.com/file/d/1UsVRpydlPRitbH-9LZOml4YMkP6HVCd1/view?usp=sharing",
       "vote": 0,
-      "extraVideos": [],
+      "extraVideos": [
+        {
+          "label": "เอกสารประกอบรอบ FInal",
+          "url": "https://drive.google.com/drive/folders/1HcWeQq-m8lp4ba_wgZRruFG2K5bRqP0h?usp=sharing"
+        }
+      ],
       "members": [
         "พรชัย อินทะโก",
         "สิรดนัย ศิริสุนทร",

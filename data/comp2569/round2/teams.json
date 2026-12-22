@@ -50,7 +50,12 @@
       "topic": 4,
       "video": "https://drive.google.com/file/d/1ENIar3kj4K4Xz1yS2ah2kvPtW-ocCOaU/view?usp=sharing",
       "vote": 0,
-      "extraVideos": [],
+      "extraVideos": [
+        {
+          "label": "เอกสารประกอบรอบ Final",
+          "url": "https://drive.google.com/drive/folders/1fXWm84uoa4DpjmPsxsvzwYybjYNBteNF?usp=sharing"
+        }
+      ],
       "members": [
         "นราวิชญ์ สมนา",
         "ฐาปกรณ์ รัตนวารินทร์ชัย",

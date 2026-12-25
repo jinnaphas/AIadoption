@@ -7,7 +7,7 @@
       "project": "Customer Insight Platform",
       "topic": 1,
       "video": "https://drive.google.com/file/d/1-H7wtwDRD2d3FLPggSRimp7wDeYhCASQ/view?usp=sharing",
-      "vote": 50,
+      "vote": 0,
       "extraVideos": [
         {
           "label": "",
@@ -150,5 +150,5 @@
     }
   ],
   "_round": 2,
-  "voteFull": 200
+  "voteFull": 0
 }
